@@ -4,6 +4,7 @@ const fs = require('fs')
 const axios = require('axios').default
 const crypto = require('crypto')
 const CronJob = require('cron').CronJob
+const { runJob } = require('./run-job')
 
 const bc = axios.create({
 	baseURL: 'https://bandcamp.com',
@@ -175,7 +176,7 @@ async function updateCollectionOrder(bcDetails, itemIds, crumb) {
 	
 		console.log(`[BANDCAMP] Sorted ${itemIds.length} albums in your collection`)
 	} catch(error) {
-		if(!error.response.data.crumb)
+		if(!error.response?.data?.crumb)
 			throw error
 
 		await updateCollectionOrder(bcDetails, itemIds, error.response.data.crumb)
@@ -208,13 +209,18 @@ async function main() {
 	await updateCollectionOrder(details, itemIds)
 }
 
+const run = () => runJob(main)
+
 if(process.env.CRON) {
 	const job = new CronJob(
 		process.env.CRON,
-		main,
+		run,
 		null,
 		true,
 		process.env.TZ || 'America/New_York'
 	)
 } else
-	main()
+	run().then(succeeded => {
+		if(!succeeded)
+			process.exitCode = 1
+	})
