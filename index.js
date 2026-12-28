@@ -5,6 +5,7 @@ const axios = require('axios').default
 const crypto = require('crypto')
 const CronJob = require('cron').CronJob
 const { runJob } = require('./run-job')
+const { fetchTopAlbums } = require('./last-fm')
 
 const bc = axios.create({
 	baseURL: 'https://bandcamp.com',
@@ -14,7 +15,8 @@ const bc = axios.create({
 })
 
 const lfm = axios.create({
-	baseURL: 'https://ws.audioscrobbler.com/2.0'
+	baseURL: 'https://ws.audioscrobbler.com/2.0',
+	headers: { 'User-Agent': 'bandcamp-collection-sorter/1' }
 })
 
 const cache = process.env.CACHE === '1'
@@ -84,34 +86,6 @@ async function fetchCollectionItems(bcDetails) {
 	}
 
 	return items
-}
-
-async function fetchTopAlbums() {
-	let albums = []
-	let page = 1
-
-	for(let i = 0; i < Infinity; i++) {
-		const { data: { topalbums: { album: currentAlbums } } } = await lfm.get('/', {
-			params: {
-				method: 'user.getTopAlbums',
-				format: 'json',
-				api_key: process.env.LAST_FM_API_KEY,
-				sk: process.env.LAST_FM_SECRET_KEY,
-				limit: 1000,
-				page
-			}
-		})
-
-		albums.push(...currentAlbums)
-		page += 1
-
-		console.log(`[LAST.FM] Got ${albums.length} items, ${currentAlbums.length} new`)
-
-		if(currentAlbums.length < 1000)
-			break
-	}
-
-	return albums
 }
 
 function matchAndSortAlbums(_lfmAlbums, _bcItems) {
@@ -192,7 +166,10 @@ async function main() {
 	if(!cache)
 		fs.writeFileSync('./collection_items.json', JSON.stringify(collectionItems, null, 2))
 
-	const albums = !cache ? await fetchTopAlbums() : require('./albums.json')
+	const albums = !cache ? await fetchTopAlbums(lfm, {
+		username: process.env.LAST_FM_USERNAME,
+		apiKey: process.env.LAST_FM_API_KEY
+	}) : require('./albums.json')
 
 	if(!cache)
 		fs.writeFileSync('./albums.json', JSON.stringify(albums, null, 2))

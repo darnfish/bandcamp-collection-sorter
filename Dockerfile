@@ -15,7 +15,7 @@ RUN rm -rf /usr/local/lib/node_modules /opt/yarn-v* \
 	/usr/local/bin/yarn /usr/local/bin/yarnpkg
 WORKDIR /usr/src/app
 COPY --from=deps /usr/src/app/node_modules ./node_modules
-COPY package.json index.js run-job.js ./
+COPY package.json index.js run-job.js last-fm.js ./
 # The app writes collection_items.json, albums.json and unmatched.txt here.
 RUN chown node:node /usr/src/app
 USER node
