@@ -18,9 +18,8 @@ Populate your `.env` file with the following values:
 ```
 BANDCAMP_COOKIE=
 
+LAST_FM_USERNAME=
 LAST_FM_API_KEY=
-LAST_FM_SHARED_SECRET=
-LAST_FM_SECRET_KEY=
 ```
 
 ### BANDCAMP_COOKIE
@@ -32,16 +31,10 @@ LAST_FM_SECRET_KEY=
 6. Under the Headers tab, scroll down to Request Headers and copy the value for Cookie. It should begin with `client_id=`.
 7. Append it to the end of `BANDCAMP_COOKIE=` inside the `.env` file.
 
-### LAST_FM_API_KEY & LAST_FM_SHARED_SECRET
-1. Open [last.fm/api/account/create](https://www.last.fm/api/account/create) and create an API account.
-	* You do not need to specify a Callback URL or Application homepage.
-2. Copy your API key and Shared secret to your `.env` file in the respective locations.
-
-### LAST_FM_SECRET_KEY
-1. Using your Last.fm API key obtained from the last step, create an auth url by combining the following with your API key: `https://www.last.fm/api/auth?api_key=INSERT_API_KEY_HERE`.
-2. Navigate to this URL in your browser, and click YES, ALLOW ACCESS.
-3. Take note of the URL that Last.fm redirected you to. It should look like `https://www.last.fm/api/auth?token=SECRET_KEY`.
-4. Copy the value after `token=`, and append it after `LAST_FM_SECRET_KEY=` in your `.env` file.
+### LAST_FM_USERNAME & LAST_FM_API_KEY
+1. Set `LAST_FM_USERNAME` to the Last.fm profile whose top albums you want to use.
+2. Get an API key from your [Last.fm API accounts](https://www.last.fm/api/accounts) or [create an API account](https://www.last.fm/api/account/create), if your account permits it.
+3. Set `LAST_FM_API_KEY` to that key. The public `user.getTopAlbums` method does not use a shared secret, session key, or browser authorization token.
 
 ---
 
